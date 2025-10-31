@@ -1,0 +1,6 @@
+
+[dev]
+pytest
+
+[tui]
+textual>=0.50

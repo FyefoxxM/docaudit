@@ -1,0 +1,115 @@
+Metadata-Version: 2.4
+Name: docaudit
+Version: 0.1.0
+Summary: Audit Python projects for doc & config drift (docstrings, README, env, JSON/YAML).
+Author: Jason Dookeran
+License: MIT
+Keywords: documentation,lint,python,docs,env,yaml,json
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Environment :: Console
+Classifier: Topic :: Documentation
+Classifier: Topic :: Software Development :: Quality Assurance
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+License-File: LICENSE
+Provides-Extra: dev
+Requires-Dist: pytest; extra == "dev"
+Provides-Extra: tui
+Requires-Dist: textual>=0.50; extra == "tui"
+Dynamic: license-file
+
+# DocAudit
+
+Catch documentation & config drift in Python projects — in one command.
+
+**What it checks**
+- Missing docstrings on public functions/classes
+- README references to functions/classes that don't exist anymore
+- Environment variables used in code but not declared in `.env` (and declared but unused)
+- Top-level config keys in `.json`/`.yaml` files that are not referenced anywhere in code
+
+## Quickstart
+
+```bash
+pipx install .  # or: pip install .
+docaudit  # run in a repo root
+docaudit --fail-on docs env  # non-zero exit if these issue groups are present
+docaudit /path/to/other/project
+```
+
+## Install
+
+```bash
+# editable install for development
+pip install -e .[dev]
+```
+
+## CLI
+
+```
+usage: docaudit [path] [--fail-on {docs,readme,env,config} ...]
+
+Scans a project (default: current dir) and prints a report.
+Exit code is non-zero if you pass `--fail-on` and any of those issue groups are found.
+```
+
+## Example
+
+```text
+DocAudit Report
+---------------
+Scanned Python files: 12
+
+Missing docstrings (3)
+src/app/api.py:14  func `get_user`
+src/app/api.py:45  func `update_user`
+src/app/models.py:8  class `Account`
+
+README references missing symbols (1)
+- `old_helper` (not found in code)
+
+Environment variable audit
+- Used but not declared (1): DATABASE_URL
+
+Config keys not referenced in code (2)
+- FEATURE_FLAG_NEW_UI
+- SESSION_TIMEOUT
+```
+
+## CI (GitHub Actions)
+
+Add this workflow to `.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install .[dev]
+      - run: pytest -q
+      - run: docaudit --fail-on docs env readme config
+```
+
+## Limitations (v1)
+- YAML parsing only reads top-level keys (fast & safe). Deep scans could be added later.
+- README symbol detection is heuristic-based.
+- Env var detection looks for common `os.getenv(...)` / `os.environ["KEY"]` patterns.
+
+PRs welcome.
+
+
+## Textual TUI (optional)
+
+Install Textual and launch the interactive UI:
+
+```bash
+pip install textual
+docaudit --tui
+```

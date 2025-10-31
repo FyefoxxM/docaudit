@@ -1,0 +1,11 @@
+LICENSE
+README.md
+pyproject.toml
+src/docaudit/__init__.py
+src/docaudit.egg-info/PKG-INFO
+src/docaudit.egg-info/SOURCES.txt
+src/docaudit.egg-info/dependency_links.txt
+src/docaudit.egg-info/entry_points.txt
+src/docaudit.egg-info/requires.txt
+src/docaudit.egg-info/top_level.txt
+tests/test_smoke.py
