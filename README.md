@@ -1,6 +1,6 @@
 # DocAudit
 
-**Day X of 30 for 30**
+**Day 4 of 30 for 30**
 
 Catch documentation and config drift before it catches you.
 
